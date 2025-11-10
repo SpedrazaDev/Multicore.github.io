@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>🎮 Catálogo de Videojuegos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6">
+  <h1 class="text-3xl font-bold text-center mb-6">🎮 Catálogo de Videojuegos</h1>
+  <div id="contenedor" class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+  <script>
+    const API_KEY = "TU_API_KEY_AQUI";  // 🔑 reemplázala con la tuya
+    const API_URL = `https://api.rawg.io/api/games?key=${API_KEY}&page_size=30`;
+
+    async function cargarJuegos() {
+      const contenedor = document.getElementById("contenedor");
+      contenedor.innerHTML = "<p class='text-center'>Cargando juegos...</p>";
+
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+
+        contenedor.innerHTML = "";
+        data.results.forEach(juego => {
+          const card = document.createElement("div");
+          card.className = "bg-white rounded-2xl shadow hover:shadow-lg transition p-4";
+
+          card.innerHTML = `
+            <img src="${juego.background_image}" alt="${juego.name}" class="rounded-xl mb-3">
+            <h2 class="font-semibold text-lg mb-1">${juego.name}</h2>
+            <p class="text-gray-600 text-sm mb-2">⭐ Rating: ${juego.rating} / 5</p>
+            <p class="text-gray-500 text-sm">🕹️ ${juego.genres.map(g => g.name).join(", ")}</p>
+          `;
+          contenedor.appendChild(card);
+        });
+
+      } catch (error) {
+        console.error(error);
+        contenedor.innerHTML = "<p class='text-red-600 text-center'>Error al cargar los juegos.</p>";
+      }
+    }
+
+    cargarJuegos();
+  </script>
+</body>
+</html>
